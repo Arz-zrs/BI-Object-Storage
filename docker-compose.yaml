@@ -4,10 +4,10 @@ services:
     container_name: garage
     restart: unless-stopped
     ports:
-      - "3900:3900"  
-      - "3901:3901"  
+      - "3900:3900"
+      - "3901:3901"
     volumes:
       - ./garage.toml:/etc/garage.toml:ro
       - ./garage-meta:/var/lib/garage/meta
       - ./garage-data:/var/lib/garage/data
-    command: server -c /etc/garage.toml
+    command: ["/garage", "server", "-c", "/etc/garage.toml", "--single-node", "--default-bucket"]
