@@ -1,0 +1,7 @@
+replication_factor = 1
+data_dir = "/var/lib/garage/data"
+db_dir = "/var/lib/garage/db"
+
+s3_api = { bind_addr = "0.0.0.0:3900" }
+admin_api = { bind_addr = "0.0.0.0:3901" }
+rpc = { bind_addr = "0.0.0.0:3902", public_addr = "127.0.0.1:3902" }
