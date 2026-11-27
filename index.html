@@ -1,0 +1,89 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Vault (Garage)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-center">Image Vault (Powered by Garage)</h1>
+
+        <!-- Upload Form -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-xl font-semibold mb-4">Upload Image</h2>
+            <form id="uploadForm" class="space-y-4">
+                <input type="file" name="file" accept="image/*" required class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                <input type="text" name="title" placeholder="Title" required class="w-full p-2 border rounded"/>
+                <input type="text" name="tags" placeholder="Tags (comma separated)" class="w-full p-2 border rounded"/>
+                <textarea name="description" placeholder="Description" class="w-full p-2 border rounded"></textarea>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Upload to Garage</button>
+            </form>
+            <p id="uploadStatus" class="mt-2 text-sm text-green-600 hidden"></p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <div class="flex gap-2">
+                <input type="text" id="searchInput" placeholder="Search by title, tag, or description..." class="flex-grow p-2 border rounded"/>
+                <button onclick="searchImages()" class="bg-gray-800 text-white px-6 py-2 rounded hover:bg-gray-900">Search</button>
+            </div>
+        </div>
+
+        <!-- Image Grid -->
+        <div id="imageGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const statusEl = document.getElementById('uploadStatus');
+            
+            try {
+                const res = await fetch('http://localhost:8000/upload', { method: 'POST', body: formData });
+                if (res.ok) {
+                    statusEl.textContent = 'Successfully uploaded to Garage!';
+                    statusEl.classList.remove('hidden');
+                    e.target.reset();
+                    searchImages();
+                } else {
+                    statusEl.textContent = 'Upload failed. Check console.';
+                    statusEl.classList.add('text-red-600');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        async function searchImages() {
+            const query = document.getElementById('searchInput').value;
+            const res = await fetch(`http://localhost:8000/search?query=${encodeURIComponent(query)}`);
+            const images = await res.json();
+            
+            const grid = document.getElementById('imageGrid');
+            grid.innerHTML = '';
+            if (images.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-gray-500">No images found.</p>';
+                return;
+            }
+            
+            images.forEach(img => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <img src="${img.image_url}" alt="${img.title}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg">${img.title}</h3>
+                            <p class="text-sm text-gray-600 mb-2">${img.tags}</p>
+                            <p class="text-sm text-gray-500">${img.description}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        searchImages();
+    </script>
+</body>
+</html>

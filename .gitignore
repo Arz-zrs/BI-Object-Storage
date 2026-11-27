@@ -1,0 +1,6 @@
+# .gitignore
+.env
+*.db
+garage-meta/
+garage-data/
+__pycache__/
