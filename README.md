@@ -275,4 +275,36 @@ Then put the printed Key ID / Secret key into `.env` and restart the backend.
 > ```
 
 ### `404 Not Found` at `/`
-The root route serving `index.html` is missing from `main.py`,
+The root route serving `index.html` is missing from `main.py`, or `index.html` isn't in the same directory you launched uvicorn from.
+
+---
+
+## 11. Ports Reference
+
+| Port | Service |
+|---|---|
+| 8000 | FastAPI app + web UI |
+| 3900 | Garage S3 API |
+| 3901 | Garage RPC (internal) |
+| 3902 | Garage S3 static website hosting |
+| 3903 | Garage Admin API + Web GUI |
+
+---
+
+## 12. Before Going to Production
+
+- [ ] Regenerate all secrets in `.env` with `openssl rand -hex 32`
+- [ ] Restrict CORS in `main.py` — replace `allow_origins=["*"]` with your domain
+- [ ] Put the app behind HTTPS (Caddy / nginx / Traefik)
+- [ ] Bind Garage ports to `127.0.0.1` or a private network, not `0.0.0.0`
+- [ ] Add authentication to the upload endpoint
+- [ ] Set up scheduled backups of `garage-data`, `garage-meta`, `metadata.db`
+- [ ] Consider `replication_factor = 3` with a multi-node Garage cluster
+
+---
+
+## Links
+
+- [Garage documentation](https://garagehq.deuxfleurs.fr/documentation/)
+- [FastAPI documentation](https://fastapi.tiangolo.com/)
+- [boto3 S3 reference](https://boto3.amazonaws.com/v1/documentation/api/latest/index.html)
