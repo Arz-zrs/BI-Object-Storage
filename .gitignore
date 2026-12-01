@@ -1,6 +1,10 @@
-# .gitignore
+# Secrets - NEVER commit
 .env
-*.db
-garage-meta/
-garage-data/
+
+# Runtime data
+venv/
 __pycache__/
+*.pyc
+*.db
+garage-data/
+garage-meta/
