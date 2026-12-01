@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import create_engine, Column, Integer, String, DateTime
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, func
 from sqlalchemy.orm import declarative_base, sessionmaker
 from datetime import datetime
 
@@ -26,7 +26,7 @@ class ImageMetadata(Base):
     title = Column(String, index=True)
     tags = Column(String, index=True)
     description = Column(String)
-    uploaded_at = Column(DateTime, default=datetime.now(datetime.astimezone.utc))
+    uploaded_at = Column(DateTime, default=func.now())
 
 Base.metadata.create_all(bind=engine)
 
