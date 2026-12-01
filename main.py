@@ -26,7 +26,7 @@ class ImageMetadata(Base):
     title = Column(String, index=True)
     tags = Column(String, index=True)
     description = Column(String)
-    uploaded_at = Column(DateTime, default=datetime.utcnow)
+    uploaded_at = Column(DateTime, default=datetime.now(datetime.timezone.utc))
 
 Base.metadata.create_all(bind=engine)
 
